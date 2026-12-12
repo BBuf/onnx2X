@@ -69,10 +69,8 @@ class ConvertModel(nn.Module):
         self.input_names = get_inputs_names(onnx_model)
 
     def forward(self, *input):
-        if input[0].shape[self.batch_dim] > 1:
-            raise NotImplementedError(
-                "Input with larger batch size than 1 not supported yet."
-            )
+        if len(input) != len(self.input_names):
+            raise ValueError(f"Expected {len(self.input_names)} inputs, got {len(input)}")
 
         activations = dict(zip(self.input_names, input))
 
