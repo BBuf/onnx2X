@@ -8,4 +8,11 @@ class Gather(nn.Module):
         super().__init__()
 
     def forward(self, input: torch.Tensor, index: torch.Tensor):
-        return torch.gather(input, self.dim, index)
+        if not -input.ndim <= self.dim < input.ndim:
+            raise IndexError(f"Gather axis {self.dim} is out of range for rank {input.ndim}")
+        if index.dtype not in (torch.int32, torch.int64):
+            raise TypeError("ONNX Gather indices must be int32 or int64")
+        # ONNX inserts the entire index shape at the selected axis. Tensor
+        # indexing also supports scalar indices and negative positions.
+        axis = self.dim % input.ndim
+        return input[(slice(None),) * axis + (index,)]
